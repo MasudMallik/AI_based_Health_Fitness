@@ -15,6 +15,13 @@ downloads/
 eggs/
 .eggs/
 lib/
+!FRONTEND/fitness_app/lib/
+FRONTEND/fitness_app/lib/**
+!FRONTEND/fitness_app/lib/screens/
+!FRONTEND/fitness_app/lib/screens/dashboard_screen.dart
+!FRONTEND/fitness_app/lib/widgets/
+!FRONTEND/fitness_app/lib/widgets/dashboard/
+!FRONTEND/fitness_app/lib/widgets/dashboard/*.dart
 lib64/
 parts/
 sdist/
