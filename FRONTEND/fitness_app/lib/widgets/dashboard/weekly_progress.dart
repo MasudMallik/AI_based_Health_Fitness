@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 const Color _slate = Color(0xFF0F172A);
 const List<Color> _lineColors = [
-  Color(0xFF00A896),
+  Color(0xFFF5B544),
+  Color(0xFFF47791),
   Color(0xFF02C39A),
-  Color(0xFF7BD8C4),
 ];
 
 class WeeklyProgress extends StatelessWidget {
@@ -30,7 +30,13 @@ class WeeklyProgress extends StatelessWidget {
           SizedBox(
             height: 110,
             width: double.infinity,
-            child: CustomPaint(painter: _WeeklyLinesPainter()),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: 1),
+              duration: const Duration(milliseconds: 1450),
+              curve: Curves.easeOutCubic,
+              builder: (context, progress, child) =>
+                  CustomPaint(painter: _WeeklyLinesPainter(progress: progress)),
+            ),
           ),
           const SizedBox(height: 4),
           const Row(
@@ -50,9 +56,9 @@ class WeeklyProgress extends StatelessWidget {
             spacing: 12,
             runSpacing: 7,
             children: [
-              _ProgressLegend(color: Color(0xFF00A896), label: 'ক্যালোরি'),
-              _ProgressLegend(color: Color(0xFF02C39A), label: 'প্রোটিন'),
-              _ProgressLegend(color: Color(0xFF7BD8C4), label: 'ওজন'),
+              _ProgressLegend(color: Color(0xFFF5B544), label: 'ক্যালোরি'),
+              _ProgressLegend(color: Color(0xFFF47791), label: 'প্রোটিন'),
+              _ProgressLegend(color: Color(0xFF02C39A), label: 'ওজন'),
             ],
           ),
         ],
@@ -69,7 +75,7 @@ class _DayLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     label,
-    style: TextStyle(color: _slate.withValues(alpha: 0.65), fontSize: 8),
+    style: TextStyle(color: _slate.withValues(alpha: 0.65), fontSize: 9),
   );
 }
 
@@ -92,7 +98,7 @@ class _ProgressLegend extends StatelessWidget {
         const SizedBox(width: 4),
         Text(
           label,
-          style: TextStyle(color: _slate.withValues(alpha: 0.78), fontSize: 9),
+          style: TextStyle(color: _slate.withValues(alpha: 0.78), fontSize: 10),
         ),
       ],
     );
@@ -100,6 +106,10 @@ class _ProgressLegend extends StatelessWidget {
 }
 
 class _WeeklyLinesPainter extends CustomPainter {
+  const _WeeklyLinesPainter({required this.progress});
+
+  final double progress;
+
   @override
   void paint(Canvas canvas, Size size) {
     const left = 18.0;
@@ -141,13 +151,43 @@ class _WeeklyLinesPainter extends CustomPainter {
           .map(
             (entry) => Offset(
               chart.left + chart.width * entry.key / 6,
-              chart.top + chart.height * entry.value,
+              chart.bottom +
+                  (chart.top + chart.height * entry.value - chart.bottom) *
+                      progress,
             ),
           )
           .toList();
       final path = Path()..moveTo(points.first.dx, points.first.dy);
       for (var index = 1; index < points.length; index++) {
-        path.lineTo(points[index].dx, points[index].dy);
+        final previous = points[index - 1];
+        final current = points[index];
+        final midpoint = (previous.dx + current.dx) / 2;
+        path.cubicTo(
+          midpoint,
+          previous.dy,
+          midpoint,
+          current.dy,
+          current.dx,
+          current.dy,
+        );
+      }
+      if (lineIndex == 0) {
+        final area = Path()
+          ..moveTo(points.first.dx, chart.bottom)
+          ..lineTo(points.first.dx, points.first.dy)
+          ..addPath(path, Offset.zero)
+          ..lineTo(points.last.dx, chart.bottom)
+          ..close();
+        final fill = Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              _lineColors.first.withValues(alpha: 0.18),
+              _lineColors.first.withValues(alpha: 0.01),
+            ],
+          ).createShader(chart);
+        canvas.drawPath(area, fill);
       }
       final paint = Paint()
         ..color = _lineColors[lineIndex]
@@ -157,21 +197,33 @@ class _WeeklyLinesPainter extends CustomPainter {
         ..strokeJoin = StrokeJoin.round;
       canvas.drawPath(path, paint);
       final dot = Paint()..color = _lineColors[lineIndex];
-      for (final point in points) {
-        canvas.drawCircle(point, 2.1, dot);
+      for (var index = 0; index < points.length; index++) {
+        final point = points[index];
+        canvas.drawCircle(point, index == points.length - 1 ? 3 : 1.8, dot);
+        if (index == points.length - 1) {
+          canvas.drawCircle(
+            point,
+            4.5,
+            Paint()
+              ..color = Colors.white
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.4,
+          );
+        }
       }
     }
   }
 
   @override
-  bool shouldRepaint(covariant _WeeklyLinesPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _WeeklyLinesPainter oldDelegate) =>
+      oldDelegate.progress != progress;
 }
 
 BoxDecoration _cardDecoration() => BoxDecoration(
-  color: Colors.white,
-  borderRadius: BorderRadius.circular(18),
-  border: Border.all(color: const Color(0xFFEAF0F3)),
+  color: const Color(0xFFF1F7FF),
+  borderRadius: BorderRadius.circular(21),
+  border: Border.all(color: const Color(0xFFD1E2F8)),
   boxShadow: const [
-    BoxShadow(color: Color(0x080F172A), blurRadius: 12, offset: Offset(0, 3)),
+    BoxShadow(color: Color(0x0F6BA9F7), blurRadius: 18, offset: Offset(0, 5)),
   ],
 );

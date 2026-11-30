@@ -1,8 +1,68 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 const Color _teal = Color(0xFF00A896);
 const Color _emerald = Color(0xFF02C39A);
 const Color _slate = Color(0xFF0F172A);
+const String _coachGifAsset = 'assets/animations/fitness_coach.gif';
+
+class WelcomeGreeting extends StatelessWidget {
+  const WelcomeGreeting({
+    this.name,
+    this.subtitle = 'আজকের লক্ষ্য পূরণে এগিয়ে চলুন।',
+    super.key,
+  });
+
+  final String? name;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final trimmedName = name?.trim();
+    final greeting = trimmedName == null || trimmedName.isEmpty
+        ? 'স্বাগতম!'
+        : 'স্বাগতম, $trimmedName!';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Flexible(
+              child: Text(
+                greeting,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: _slate,
+                  fontSize: 23,
+                  fontWeight: FontWeight.w800,
+                  height: 1.3,
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
+            const Icon(
+              Icons.wb_sunny_rounded,
+              color: Color(0xFFF5B544),
+              size: 20,
+            ),
+          ],
+        ),
+        const SizedBox(height: 5),
+        Text(
+          subtitle,
+          style: const TextStyle(
+            color: Color(0xFF475569),
+            fontSize: 12,
+            height: 1.4,
+          ),
+        ),
+      ],
+    );
+  }
+}
 
 class WelcomeHeader extends StatelessWidget {
   const WelcomeHeader({
@@ -18,40 +78,44 @@ class WelcomeHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final companionSize = math
+        .min(180.0, math.max(112.0, screenWidth * 0.23))
+        .toDouble();
     return Container(
-      height: 190,
+      height: 224,
       clipBehavior: Clip.antiAlias,
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFFE9FBF7), Color(0xFFF0FDF4), Color(0xFFE8F7F5)],
+          colors: [Color(0xFFD7ECFF), Color(0xFFE4F6FF), Color(0xFFDCF5E7)],
         ),
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
       ),
       child: Stack(
         children: [
           Positioned(
-            right: -24,
-            top: 24,
+            right: -35,
+            top: 25,
             child: Container(
               width: 140,
               height: 140,
               decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                color: Color(0x26FFFFFF),
+                color: Color(0x55FFFFFF),
               ),
             ),
           ),
           Positioned(
             left: -40,
-            bottom: -68,
+            bottom: -75,
             child: Container(
               width: 150,
               height: 150,
               decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                color: Color(0x2602C39A),
+                color: Color(0x3302C39A),
               ),
             ),
           ),
@@ -63,6 +127,25 @@ class WelcomeHeader extends StatelessWidget {
               onPressed: onMenuTap,
               icon: const Icon(Icons.menu_rounded),
               color: _slate,
+            ),
+          ),
+          const Positioned(
+            top: 14,
+            left: 54,
+            child: Row(
+              children: [
+                Icon(Icons.monitor_heart_rounded, color: _teal, size: 18),
+                SizedBox(width: 5),
+                Text(
+                  'AI Fitness',
+                  style: TextStyle(
+                    color: _slate,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.1,
+                  ),
+                ),
+              ],
             ),
           ),
           Positioned(
@@ -86,57 +169,36 @@ class WelcomeHeader extends StatelessWidget {
             ),
           ),
           Positioned(
-            left: 17,
-            top: 66,
+            left: 18,
+            top: 70,
             width: MediaQuery.sizeOf(context).width < 360
-                ? 158
+                ? 166
                 : MediaQuery.sizeOf(context).width < 400
-                ? 174
-                : 205,
-            child: const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'স্বাগতম, শ্লোক!',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: _slate,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                    height: 1.3,
-                  ),
-                ),
-                SizedBox(height: 5),
-                Text(
-                  'আজকের লক্ষ্য পূরণে এগিয়ে চলুন',
-                  style: TextStyle(
-                    color: Color(0xFF475569),
-                    fontSize: 12,
-                    height: 1.4,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const Positioned(
-            right: 13,
-            bottom: 0,
-            child: _CompanionIllustration(size: 91),
+                ? 184
+                : 224,
+            child: const WelcomeGreeting(),
           ),
           Positioned(
-            right: 14,
-            bottom: 50,
-            width: MediaQuery.sizeOf(context).width < 360
-                ? 125
-                : MediaQuery.sizeOf(context).width < 400
-                ? 148
-                : 156,
+            right: 4,
+            bottom: 0,
+            child: _FitnessCoachAnimation(size: companionSize),
+          ),
+          Positioned(
+            right: companionSize + 12,
+            bottom: 12,
+            width: screenWidth < 360
+                ? 128
+                : screenWidth < 400
+                ? 145
+                : screenWidth < 600
+                ? 156
+                : 195,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(14),
+                color: Colors.white.withValues(alpha: 0.98),
+                borderRadius: BorderRadius.circular(17),
+                border: Border.all(color: const Color(0xFFBDE6F4)),
                 boxShadow: const [
                   BoxShadow(
                     color: Color(0x160F172A),
@@ -146,7 +208,7 @@ class WelcomeHeader extends StatelessWidget {
                 ],
               ),
               child: const Text(
-                'আজ তোমার প্রোটিন ৩২ গ্রাম কম আছে। রাতে কী খেতে চাও?',
+                'আজ তোমার প্রোটিন ৩২ গ্রাম কম। রাতে কী খেতে চাও?',
                 style: TextStyle(
                   color: _slate,
                   fontSize: 10,
@@ -181,7 +243,7 @@ class _HeaderAction extends StatelessWidget {
       clipBehavior: Clip.none,
       children: [
         Material(
-          color: Colors.white.withValues(alpha: 0.88),
+          color: const Color(0xFFEAF4FF),
           shape: const CircleBorder(),
           child: IconButton(
             tooltip: tooltip,
@@ -210,8 +272,8 @@ class _HeaderAction extends StatelessWidget {
   }
 }
 
-class _CompanionIllustration extends StatelessWidget {
-  const _CompanionIllustration({required this.size});
+class _FitnessCoachAnimation extends StatelessWidget {
+  const _FitnessCoachAnimation({required this.size});
 
   final double size;
 
@@ -220,107 +282,62 @@ class _CompanionIllustration extends StatelessWidget {
     return SizedBox(
       width: size,
       height: size + 22,
-      child: Stack(
-        alignment: Alignment.bottomCenter,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: Image.asset(
+          _coachGifAsset,
+          fit: BoxFit.contain,
+          errorBuilder: (context, error, stackTrace) {
+            debugPrint('Could not load the fitness coach GIF: $error');
+            return _coachPlaceholder(size);
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _coachPlaceholder(double size) {
+    final iconSize = size < 140 ? 42.0 : 58.0;
+    return Container(
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFE0F8F1), Color(0xFFE4F2FF)],
+        ),
+        border: Border.all(color: const Color(0xFFBCE6D9)),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
-            width: size * 0.82,
-            height: size * 0.51,
+            width: iconSize,
+            height: iconSize,
             decoration: const BoxDecoration(
               color: _teal,
-              borderRadius: BorderRadius.vertical(
-                top: Radius.circular(42),
-                bottom: Radius.circular(8),
-              ),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.smart_toy_rounded,
+              color: Colors.white,
+              size: iconSize * 0.56,
             ),
           ),
-          Positioned(
-            top: 1,
-            child: Container(
-              width: size * 0.64,
-              height: size * 0.70,
-              decoration: const BoxDecoration(
-                color: Color(0xFF172033),
-                borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(36),
-                  bottom: Radius.circular(24),
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            top: 8,
-            child: Container(
-              width: size * 0.52,
-              height: size * 0.60,
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFD8BE),
-                borderRadius: BorderRadius.circular(28),
-              ),
-              child: const CustomPaint(painter: _FacePainter()),
-            ),
-          ),
-          Positioned(top: size * 0.28, left: size * 0.08, child: _ear()),
-          Positioned(top: size * 0.28, right: size * 0.08, child: _ear()),
-          Positioned(
-            bottom: 3,
-            right: size * 0.05,
-            child: Container(
-              width: 23,
-              height: 23,
-              decoration: const BoxDecoration(
-                color: _emerald,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.auto_awesome_rounded,
-                size: 14,
-                color: Colors.white,
-              ),
+          const SizedBox(height: 8),
+          Text(
+            'কোচের অ্যানিমেশন\nলোড করা যাচ্ছে না',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: _slate,
+              fontSize: size < 140 ? 8 : 10,
+              fontWeight: FontWeight.w700,
+              height: 1.3,
             ),
           ),
         ],
       ),
     );
   }
-
-  Widget _ear() => Container(
-    width: 10,
-    height: 15,
-    decoration: BoxDecoration(
-      color: const Color(0xFFFFD8BE),
-      borderRadius: BorderRadius.circular(8),
-    ),
-  );
-}
-
-class _FacePainter extends CustomPainter {
-  const _FacePainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final eye = Paint()..color = const Color(0xFF0F172A);
-    final blush = Paint()..color = const Color(0x55F28B82);
-    canvas.drawCircle(Offset(size.width * 0.34, size.height * 0.46), 1.8, eye);
-    canvas.drawCircle(Offset(size.width * 0.66, size.height * 0.46), 1.8, eye);
-    canvas.drawCircle(Offset(size.width * 0.22, size.height * 0.60), 3, blush);
-    canvas.drawCircle(Offset(size.width * 0.78, size.height * 0.60), 3, blush);
-    final smile = Paint()
-      ..color = const Color(0xFFB44B48)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5
-      ..strokeCap = StrokeCap.round;
-    final path = Path()
-      ..moveTo(size.width * 0.40, size.height * 0.64)
-      ..quadraticBezierTo(
-        size.width * 0.50,
-        size.height * 0.74,
-        size.width * 0.60,
-        size.height * 0.64,
-      );
-    canvas.drawPath(path, smile);
-  }
-
-  @override
-  bool shouldRepaint(covariant _FacePainter oldDelegate) => false;
 }

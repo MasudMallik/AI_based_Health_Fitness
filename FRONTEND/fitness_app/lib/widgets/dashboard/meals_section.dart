@@ -16,31 +16,41 @@ class MealsSection extends StatefulWidget {
 class _MealsSectionState extends State<MealsSection> {
   final List<_Meal> _meals = [
     _Meal(
-      emoji: '🍚',
+      imageAsset: 'assets/images/foods/rice.png',
+      fallbackTint: Color(0xFFFFF3DB),
       name: 'ভাত',
       portion: '৩০০ গ্রাম',
       calories: '৩৯০ ক্যালোরি',
     ),
     _Meal(
-      emoji: '🥣',
+      imageAsset: 'assets/images/foods/dal.png',
+      fallbackTint: Color(0xFFFFEDE2),
       name: 'ডাল',
       portion: '১ বাটি',
       calories: '১৮০ ক্যালোরি',
     ),
     _Meal(
-      emoji: '🐟',
+      imageAsset: null,
+      fallbackTint: Color(0xFFEAF3FF),
       name: 'সরষে ইলিশ',
       portion: '১ পিস',
       calories: '৪২০ ক্যালোরি',
     ),
-    _Meal(emoji: '🥚', name: 'ডিম', portion: '২টি', calories: '১৪০ ক্যালোরি'),
+    _Meal(
+      imageAsset: 'assets/images/foods/eggs.png',
+      fallbackTint: Color(0xFFFFF0D8),
+      name: 'ডিম',
+      portion: '২টি',
+      calories: '১৪০ ক্যালোরি',
+    ),
   ];
 
   void _addMeal() {
     setState(() {
       _meals.add(
         _Meal(
-          emoji: '🍎',
+          imageAsset: null,
+          fallbackTint: Color(0xFFFFE8EA),
           name: 'আপেল',
           portion: '১টি',
           calories: '৯৫ ক্যালোরি',
@@ -59,6 +69,20 @@ class _MealsSectionState extends State<MealsSection> {
         children: [
           Row(
             children: [
+              Container(
+                width: 31,
+                height: 31,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFFFE7EC),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.restaurant_rounded,
+                  color: Color(0xFFF47791),
+                  size: 17,
+                ),
+              ),
+              const SizedBox(width: 8),
               const Expanded(
                 child: Text(
                   'আজকের খাবার',
@@ -78,7 +102,7 @@ class _MealsSectionState extends State<MealsSection> {
                 ),
                 child: const Text(
                   'সব দেখুন',
-                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600),
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
                 ),
               ),
               const Icon(Icons.chevron_right_rounded, color: _teal, size: 18),
@@ -102,13 +126,13 @@ class _MealsSectionState extends State<MealsSection> {
               label: const Text('আরও খাবার যোগ করুন'),
               style: TextButton.styleFrom(
                 foregroundColor: _teal,
-                backgroundColor: const Color(0xFFF0F7FC),
+                backgroundColor: const Color(0xFFF0FDF4),
                 minimumSize: const Size.fromHeight(38),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
                 textStyle: const TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -122,13 +146,15 @@ class _MealsSectionState extends State<MealsSection> {
 
 class _Meal {
   _Meal({
-    required this.emoji,
+    required this.imageAsset,
+    required this.fallbackTint,
     required this.name,
     required this.portion,
     required this.calories,
   });
 
-  final String emoji;
+  final String? imageAsset;
+  final Color fallbackTint;
   final String name;
   final String portion;
   final String calories;
@@ -154,15 +180,22 @@ class _MealRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: Row(
             children: [
-              Container(
-                width: 43,
-                height: 39,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF0F7F5),
-                  borderRadius: BorderRadius.circular(13),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(13),
+                child: SizedBox(
+                  width: 48,
+                  height: 44,
+                  child: meal.imageAsset == null
+                      ? _MealImagePlaceholder(tint: meal.fallbackTint)
+                      : Image.asset(
+                          meal.imageAsset!,
+                          fit: BoxFit.cover,
+                          width: 48,
+                          height: 44,
+                          errorBuilder: (context, error, stackTrace) =>
+                              _MealImagePlaceholder(tint: meal.fallbackTint),
+                        ),
                 ),
-                child: Text(meal.emoji, style: const TextStyle(fontSize: 23)),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -175,7 +208,7 @@ class _MealRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: _slate,
-                        fontSize: 11,
+                        fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -184,7 +217,7 @@ class _MealRow extends StatelessWidget {
                       meal.calories,
                       style: TextStyle(
                         color: _slate.withValues(alpha: 0.62),
-                        fontSize: 9,
+                        fontSize: 10,
                       ),
                     ),
                   ],
@@ -194,14 +227,20 @@ class _MealRow extends StatelessWidget {
               InkResponse(
                 onTap: onToggle,
                 radius: 20,
-                child: Icon(
-                  meal.isComplete
-                      ? Icons.check_circle_rounded
-                      : Icons.radio_button_unchecked_rounded,
-                  color: meal.isComplete
-                      ? _emerald
-                      : _slate.withValues(alpha: 0.32),
-                  size: 19,
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 220),
+                  transitionBuilder: (child, animation) =>
+                      ScaleTransition(scale: animation, child: child),
+                  child: Icon(
+                    meal.isComplete
+                        ? Icons.check_circle_rounded
+                        : Icons.radio_button_unchecked_rounded,
+                    key: ValueKey<bool>(meal.isComplete),
+                    color: meal.isComplete
+                        ? _emerald
+                        : _slate.withValues(alpha: 0.32),
+                    size: 19,
+                  ),
                 ),
               ),
             ],
@@ -214,11 +253,27 @@ class _MealRow extends StatelessWidget {
   }
 }
 
+class _MealImagePlaceholder extends StatelessWidget {
+  const _MealImagePlaceholder({required this.tint});
+
+  final Color tint;
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: tint,
+      child: const Center(
+        child: Icon(Icons.restaurant_rounded, color: _teal, size: 22),
+      ),
+    );
+  }
+}
+
 BoxDecoration _cardDecoration() => BoxDecoration(
-  color: Colors.white,
-  borderRadius: BorderRadius.circular(18),
-  border: Border.all(color: const Color(0xFFEAF0F3)),
+  color: const Color(0xFFFFF8F2),
+  borderRadius: BorderRadius.circular(21),
+  border: Border.all(color: const Color(0xFFF2D8C8)),
   boxShadow: const [
-    BoxShadow(color: Color(0x080F172A), blurRadius: 12, offset: Offset(0, 3)),
+    BoxShadow(color: Color(0x10A85B3C), blurRadius: 18, offset: Offset(0, 5)),
   ],
 );

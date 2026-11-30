@@ -2,8 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-const Color _teal = Color(0xFF00A896);
-const Color _emerald = Color(0xFF02C39A);
+const Color _amber = Color(0xFFF5B544);
+const Color _coral = Color(0xFFF47791);
+const Color _sky = Color(0xFF6BA9F7);
+const Color _purple = Color(0xFFA77BEA);
 const Color _slate = Color(0xFF0F172A);
 
 class NutritionCard extends StatelessWidget {
@@ -12,7 +14,7 @@ class NutritionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(15),
+      padding: const EdgeInsets.all(16),
       decoration: _cardDecoration(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -20,21 +22,42 @@ class NutritionCard extends StatelessWidget {
           Row(
             children: [
               const Expanded(
-                child: Text(
-                  'আজকের ক্যালোরি ও ম্যাক্রো',
-                  style: TextStyle(
-                    color: _slate,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 15,
-                  ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.local_fire_department_rounded,
+                      color: _amber,
+                      size: 19,
+                    ),
+                    SizedBox(width: 7),
+                    Expanded(
+                      child: Text(
+                        'আজকের পুষ্টি',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: _slate,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 15,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              Text(
-                'লক্ষ্য: ২৫০০ কিলোক্যালোরি',
-                style: TextStyle(
-                  color: _slate.withValues(alpha: 0.65),
-                  fontSize: 10,
-                  fontWeight: FontWeight.w500,
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF1D6),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  'লক্ষ্য ২৫০০',
+                  style: TextStyle(
+                    color: const Color(0xFF8C5D12),
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
@@ -42,52 +65,55 @@ class NutritionCard extends StatelessWidget {
           const SizedBox(height: 14),
           LayoutBuilder(
             builder: (context, constraints) {
+              final ringSize = math
+                  .min(116.0, constraints.maxWidth * 0.38)
+                  .toDouble();
               return Row(
                 children: [
                   SizedBox(
-                    width: math.min(
-                      124,
-                      constraints.maxWidth < 360
-                          ? constraints.maxWidth * 0.33
-                          : constraints.maxWidth * 0.39,
-                    ),
-                    height: 148,
+                    width: ringSize,
+                    height: 134,
                     child: Stack(
-                      alignment: Alignment.topCenter,
+                      alignment: Alignment.center,
                       children: [
-                        CustomPaint(
-                          size: const Size(118, 118),
-                          painter: _CalorieRingPainter(progress: 0.44),
-                        ),
-                        Positioned(
-                          top: 36,
-                          child: Column(
-                            children: [
-                              const Text(
-                                '১১০০',
-                                style: TextStyle(
-                                  color: _slate,
-                                  fontSize: 23,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                              Text(
-                                'ক্যালোরি',
-                                style: TextStyle(
-                                  color: _slate.withValues(alpha: 0.72),
-                                  fontSize: 11,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                '১৪০০ বাকি',
-                                style: TextStyle(
-                                  color: _slate.withValues(alpha: 0.78),
-                                  fontSize: 10,
-                                ),
-                              ),
-                            ],
+                        TweenAnimationBuilder<double>(
+                          tween: Tween(begin: 0, end: 0.44),
+                          duration: const Duration(milliseconds: 1250),
+                          curve: Curves.easeOutCubic,
+                          builder: (context, progress, child) => CustomPaint(
+                            size: Size(ringSize, ringSize),
+                            painter: _CalorieRingPainter(progress: progress),
                           ),
+                        ),
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text(
+                              '১১০০',
+                              style: TextStyle(
+                                color: _slate,
+                                fontSize: 23,
+                                fontWeight: FontWeight.w800,
+                                height: 1.15,
+                              ),
+                            ),
+                            Text(
+                              'খাওয়া ক্যালোরি',
+                              style: TextStyle(
+                                color: _slate.withValues(alpha: 0.72),
+                                fontSize: 10,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              '১৪০০ বাকি',
+                              style: TextStyle(
+                                color: const Color(0xFFB77613),
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -101,7 +127,7 @@ class NutritionCard extends StatelessWidget {
                           label: 'ক্যালোরি',
                           amount: '১১০০ / ২৫০০ কিলোক্যালোরি',
                           progress: 0.44,
-                          color: Color(0xFF00A896),
+                          color: _amber,
                         ),
                         SizedBox(height: 10),
                         _NutrientRow(
@@ -109,7 +135,7 @@ class NutritionCard extends StatelessWidget {
                           label: 'প্রোটিন',
                           amount: '৬৮ / ১০০ গ্রাম',
                           progress: 0.68,
-                          color: Color(0xFF02C39A),
+                          color: _coral,
                         ),
                         SizedBox(height: 10),
                         _NutrientRow(
@@ -117,7 +143,7 @@ class NutritionCard extends StatelessWidget {
                           label: 'কার্বোহাইড্রেট',
                           amount: '১৩০ / ২৫০ গ্রাম',
                           progress: 0.52,
-                          color: Color(0xFF4BBFAE),
+                          color: _sky,
                         ),
                         SizedBox(height: 10),
                         _NutrientRow(
@@ -125,7 +151,7 @@ class NutritionCard extends StatelessWidget {
                           label: 'ফ্যাট',
                           amount: '৩৫ / ৭০ গ্রাম',
                           progress: 0.50,
-                          color: Color(0xFF7BD8C4),
+                          color: _purple,
                         ),
                       ],
                     ),
@@ -179,7 +205,7 @@ class _NutrientRow extends StatelessWidget {
                 style: const TextStyle(
                   color: _slate,
                   fontWeight: FontWeight.w600,
-                  fontSize: 11,
+                  fontSize: 12,
                 ),
               ),
             ),
@@ -192,19 +218,24 @@ class _NutrientRow extends StatelessWidget {
             amount,
             style: TextStyle(
               color: _slate.withValues(alpha: 0.76),
-              fontSize: 9,
+              fontSize: 10,
               fontWeight: FontWeight.w500,
             ),
           ),
         ),
         const SizedBox(height: 5),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(10),
-          child: LinearProgressIndicator(
-            value: progress,
-            minHeight: 7,
-            backgroundColor: const Color(0xFFEAF0F3),
-            valueColor: AlwaysStoppedAnimation<Color>(color),
+        TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: progress),
+          duration: const Duration(milliseconds: 1000),
+          curve: Curves.easeOutCubic,
+          builder: (context, animatedProgress, child) => ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: LinearProgressIndicator(
+              value: animatedProgress,
+              minHeight: 8,
+              backgroundColor: color.withValues(alpha: 0.13),
+              valueColor: AlwaysStoppedAnimation<Color>(color),
+            ),
           ),
         ),
       ],
@@ -221,18 +252,18 @@ class _CalorieRingPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
     final track = Paint()
-      ..color = const Color(0xFFE8EEF2)
+      ..color = const Color(0xFFF6E7C8)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 10
+      ..strokeWidth = 11
       ..strokeCap = StrokeCap.round;
     final active = Paint()
       ..shader = const SweepGradient(
-        colors: [_teal, _emerald],
+        colors: [_amber, Color(0xFFF08A3C)],
         startAngle: -math.pi / 2,
         endAngle: 3 * math.pi / 2,
       ).createShader(rect)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 10
+      ..strokeWidth = 11
       ..strokeCap = StrokeCap.round;
     final circle = rect.deflate(8);
     canvas.drawArc(circle, 0, math.pi * 2, false, track);
@@ -245,10 +276,14 @@ class _CalorieRingPainter extends CustomPainter {
 }
 
 BoxDecoration _cardDecoration() => BoxDecoration(
-  color: Colors.white,
-  borderRadius: BorderRadius.circular(18),
-  border: Border.all(color: const Color(0xFFEAF0F3)),
+  gradient: const LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFFFFF8E9), Color(0xFFFFFCF5)],
+  ),
+  borderRadius: BorderRadius.circular(22),
+  border: Border.all(color: const Color(0xFFF0DDB8)),
   boxShadow: const [
-    BoxShadow(color: Color(0x080F172A), blurRadius: 12, offset: Offset(0, 3)),
+    BoxShadow(color: Color(0x12B77613), blurRadius: 20, offset: Offset(0, 6)),
   ],
 );

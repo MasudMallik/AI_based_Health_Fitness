@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 
 const Color _slate = Color(0xFF0F172A);
 const List<Color> _chartColors = [
-  Color(0xFF00A896),
-  Color(0xFF02C39A),
-  Color(0xFF7BD8C4),
+  Color(0xFFF47791),
+  Color(0xFF6BA9F7),
+  Color(0xFFA77BEA),
 ];
 
 class MacroChart extends StatelessWidget {
@@ -36,11 +36,43 @@ class MacroChart extends StatelessWidget {
                   SizedBox(
                     width: math.min(132, constraints.maxWidth * 0.43),
                     height: 124,
-                    child: CustomPaint(
-                      painter: _MacroPiePainter(
-                        values: const [27, 52, 21],
-                        colors: _chartColors,
-                      ),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        TweenAnimationBuilder<double>(
+                          tween: Tween(begin: 0, end: 1),
+                          duration: const Duration(milliseconds: 1250),
+                          curve: Curves.easeOutCubic,
+                          builder: (context, progress, child) => CustomPaint(
+                            size: const Size(112, 112),
+                            painter: _MacroPiePainter(
+                              values: const [27, 52, 21],
+                              colors: _chartColors,
+                              progress: progress,
+                            ),
+                          ),
+                        ),
+                        const Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'মোট',
+                              style: TextStyle(
+                                color: Color(0xFF64748B),
+                                fontSize: 10,
+                              ),
+                            ),
+                            Text(
+                              '২৩৩ গ্রাম',
+                              style: TextStyle(
+                                color: _slate,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(width: 9),
@@ -48,19 +80,19 @@ class MacroChart extends StatelessWidget {
                     child: Column(
                       children: [
                         _MacroLegend(
-                          color: Color(0xFF00A896),
+                          color: Color(0xFFF47791),
                           label: 'প্রোটিন',
                           amount: '৬৮ গ্রাম (২৭%)',
                         ),
                         SizedBox(height: 12),
                         _MacroLegend(
-                          color: Color(0xFF02C39A),
+                          color: Color(0xFF6BA9F7),
                           label: 'কার্বোহাইড্রেট',
                           amount: '১৩০ গ্রাম (৫২%)',
                         ),
                         SizedBox(height: 12),
                         _MacroLegend(
-                          color: Color(0xFF7BD8C4),
+                          color: Color(0xFFA77BEA),
                           label: 'ফ্যাট',
                           amount: '৩৫ গ্রাম (২১%)',
                         ),
@@ -91,6 +123,7 @@ class _MacroLegend extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Container(
           width: 9,
@@ -99,21 +132,29 @@ class _MacroLegend extends StatelessWidget {
         ),
         const SizedBox(width: 7),
         Expanded(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: _slate,
-              fontSize: 10,
-              fontWeight: FontWeight.w500,
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: _slate,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                amount,
+                style: TextStyle(
+                  color: _slate.withValues(alpha: 0.70),
+                  fontSize: 10,
+                ),
+              ),
+            ],
           ),
-        ),
-        const SizedBox(width: 4),
-        Text(
-          amount,
-          style: TextStyle(color: _slate.withValues(alpha: 0.70), fontSize: 9),
         ),
       ],
     );
@@ -121,14 +162,19 @@ class _MacroLegend extends StatelessWidget {
 }
 
 class _MacroPiePainter extends CustomPainter {
-  const _MacroPiePainter({required this.values, required this.colors});
+  const _MacroPiePainter({
+    required this.values,
+    required this.colors,
+    required this.progress,
+  });
 
   final List<double> values;
   final List<Color> colors;
+  final double progress;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final diameter = math.min(size.width, size.height) - 8;
+    final diameter = math.min(size.width, size.height) - 10;
     final rect = Rect.fromCenter(
       center: Offset(size.width / 2, size.height / 2),
       width: diameter,
@@ -137,41 +183,35 @@ class _MacroPiePainter extends CustomPainter {
     final total = values.fold<double>(0, (sum, value) => sum + value);
     var startAngle = -math.pi / 2;
     for (var index = 0; index < values.length; index++) {
-      final sweep = math.pi * 2 * values[index] / total;
+      final sweep = math.pi * 2 * values[index] / total * progress;
       final paint = Paint()
         ..color = colors[index]
-        ..style = PaintingStyle.fill;
-      canvas.drawArc(rect, startAngle, sweep, true, paint);
-      startAngle += sweep;
-    }
-    final outline = Paint()
-      ..color = Colors.white
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
-    startAngle = -math.pi / 2;
-    for (final value in values) {
-      canvas.drawLine(
-        Offset(size.width / 2, size.height / 2),
-        Offset(
-          size.width / 2 + diameter / 2 * math.cos(startAngle),
-          size.height / 2 + diameter / 2 * math.sin(startAngle),
-        ),
-        outline,
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 12
+        ..strokeCap = StrokeCap.round;
+      canvas.drawArc(
+        rect.deflate(7),
+        startAngle + 0.025,
+        math.max(0, sweep - 0.05),
+        false,
+        paint,
       );
-      startAngle += math.pi * 2 * value / total;
+      startAngle += sweep;
     }
   }
 
   @override
   bool shouldRepaint(covariant _MacroPiePainter oldDelegate) =>
-      oldDelegate.values != values || oldDelegate.colors != colors;
+      oldDelegate.values != values ||
+      oldDelegate.colors != colors ||
+      oldDelegate.progress != progress;
 }
 
 BoxDecoration _cardDecoration() => BoxDecoration(
-  color: Colors.white,
-  borderRadius: BorderRadius.circular(18),
-  border: Border.all(color: const Color(0xFFEAF0F3)),
+  color: const Color(0xFFFAF3FF),
+  borderRadius: BorderRadius.circular(21),
+  border: Border.all(color: const Color(0xFFE2D1F6)),
   boxShadow: const [
-    BoxShadow(color: Color(0x080F172A), blurRadius: 12, offset: Offset(0, 3)),
+    BoxShadow(color: Color(0x10A77BEA), blurRadius: 18, offset: Offset(0, 5)),
   ],
 );
