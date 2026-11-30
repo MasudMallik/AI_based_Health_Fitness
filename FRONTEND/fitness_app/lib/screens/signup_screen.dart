@@ -2,8 +2,6 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:fitness_app/models/user_profile.dart';
-import 'package:fitness_app/screens/dashboard_screen.dart';
 import 'package:fitness_app/screens/login_screen.dart';
 import 'package:fitness_app/screens/splash_screen.dart' show HeartPulsePainter;
 
@@ -24,75 +22,102 @@ class SignupScreen extends StatefulWidget {
 }
 
 class _SignupScreenState extends State<SignupScreen> {
-  final _formKey = GlobalKey<FormState>();
+  final _stepOneFormKey = GlobalKey<FormState>();
+  final _stepTwoFormKey = GlobalKey<FormState>();
+  final _scrollController = ScrollController();
 
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
-  final _phoneController = TextEditingController();
-  final _ageController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
+  final _ageController = TextEditingController();
+  final _systolicController = TextEditingController();
+  final _diastolicController = TextEditingController();
+  final _weightController = TextEditingController();
+  final _heightController = TextEditingController();
+  final _medicalConditionsController = TextEditingController();
+  final _allergiesController = TextEditingController();
+  final _dietaryRestrictionsController = TextEditingController();
 
   bool _hidePassword = true;
   bool _hideConfirm = true;
+  int _currentStep = 0;
   String? _fitnessGoal;
+  String? _diabetesStatus;
+  String? _bloodPressureStatus;
+  String? _dietaryPreference;
 
   @override
   void dispose() {
+    _scrollController.dispose();
     _nameController.dispose();
     _emailController.dispose();
-    _phoneController.dispose();
-    _ageController.dispose();
     _passwordController.dispose();
     _confirmController.dispose();
+    _ageController.dispose();
+    _systolicController.dispose();
+    _diastolicController.dispose();
+    _weightController.dispose();
+    _heightController.dispose();
+    _medicalConditionsController.dispose();
+    _allergiesController.dispose();
+    _dietaryRestrictionsController.dispose();
     super.dispose();
   }
 
-  Future<void> _submit() async {
+  bool get _requiredStepTwoFieldsComplete =>
+      _diabetesStatus != null &&
+      _bloodPressureStatus != null &&
+      _dietaryPreference != null &&
+      _isPositiveNumber(_weightController.text) &&
+      _isPositiveNumber(_heightController.text);
+
+  bool _isPositiveNumber(String value) {
+    final number = double.tryParse(value.trim());
+    return number != null && number > 0;
+  }
+
+  void _goToStepTwo() {
     FocusScope.of(context).unfocus();
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!(_stepOneFormKey.currentState?.validate() ?? false)) return;
+    setState(() => _currentStep = 1);
+    _scrollToTop();
+  }
 
-    final age = int.tryParse(_ageController.text.trim());
-    final fitnessGoal = _fitnessGoal;
-    if (age == null || fitnessGoal == null) {
-      _formKey.currentState?.validate();
-      return;
+  void _goToStepOne() {
+    FocusScope.of(context).unfocus();
+    setState(() => _currentStep = 0);
+    _scrollToTop();
+  }
+
+  void _scrollToTop() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scrollController.hasClients) {
+        _scrollController.jumpTo(0);
+      }
+    });
+  }
+
+  void _handleBack() {
+    if (_currentStep == 1) {
+      _goToStepOne();
+    } else {
+      Navigator.of(context).pop();
     }
+  }
 
-    final userProfile = UserProfile(
-      fullName: _nameController.text.trim(),
-      email: _emailController.text.trim(),
-      age: age,
-      fitnessGoal: fitnessGoal,
-      isLocalPreview: true,
-    );
-    final openDashboard = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('তথ্য যাচাই হয়েছে'),
-        content: const Text(
-          'আপনার তথ্য শুধু এই সেশনের প্রিভিউ হিসেবে দেখানো হবে। '
-          'কোনো অ্যাকাউন্ট তৈরি বা তথ্য সার্ভারে সংরক্ষণ করা হবে না।',
+  void _submitFinal() {
+    FocusScope.of(context).unfocus();
+    if (!(_stepTwoFormKey.currentState?.validate() ?? false)) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text(
+            'তথ্য যাচাই হয়েছে। অ্যাকাউন্ট তৈরির সুবিধা ভবিষ্যতে চালু করা হবে।',
+          ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('ফিরে যান'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('ড্যাশবোর্ড দেখুন'),
-          ),
-        ],
-      ),
-    );
-    if (!mounted || openDashboard != true) return;
-
-    Navigator.of(context).pushReplacement<void, void>(
-      MaterialPageRoute<void>(
-        builder: (_) => DashboardScreen(userProfile: userProfile),
-      ),
-    );
+      );
   }
 
   @override
@@ -134,6 +159,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 final keyboard = MediaQuery.viewInsetsOf(context).bottom;
 
                 return SingleChildScrollView(
+                  controller: _scrollController,
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,
                   padding: EdgeInsets.only(bottom: keyboard),
@@ -156,7 +182,9 @@ class _SignupScreenState extends State<SignupScreen> {
                           constraints: const BoxConstraints(maxWidth: 560),
                           child: _GlassCard(
                             isCompact: isCompact,
-                            child: _buildForm(isCompact),
+                            child: _currentStep == 0
+                                ? _buildStepOneForm(isCompact)
+                                : _buildStepTwoForm(isCompact),
                           ),
                         ),
                       ),
@@ -173,7 +201,7 @@ class _SignupScreenState extends State<SignupScreen> {
               padding: const EdgeInsets.all(8),
               child: IconButton(
                 tooltip: 'ফিরে যান',
-                onPressed: () => Navigator.of(context).pop(),
+                onPressed: _handleBack,
                 style: IconButton.styleFrom(
                   backgroundColor: const Color.fromRGBO(15, 23, 42, 0.35),
                   foregroundColor: Colors.white,
@@ -188,132 +216,49 @@ class _SignupScreenState extends State<SignupScreen> {
     );
   }
 
-  Widget _buildForm(bool isCompact) {
-    final gap = SizedBox(height: isCompact ? 12 : 16);
+  Widget _buildStepOneForm(bool isCompact) {
+    final gap = SizedBox(height: isCompact ? 11 : 14);
 
     return Form(
-      key: _formKey,
+      key: _stepOneFormKey,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Logo + app name
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              CustomPaint(
-                size: Size(isCompact ? 34 : 40, isCompact ? 34 : 40),
-                painter: HeartPulsePainter(glow: 0),
-              ),
-              const SizedBox(width: 10),
-              Text(
-                'AI Fitness',
-                style: TextStyle(
-                  color: _slate,
-                  fontSize: isCompact ? 17 : 19,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.5,
-                ),
-              ),
-            ],
+          _buildBrand(isCompact),
+          _buildProgressIndicator(1),
+          _buildStepTitle(
+            title: 'নিবন্ধন করুন',
+            subtitle: 'আপনার স্বাস্থ্য ও খাদ্যাভ্যাস সম্পর্কে জানান।',
+            isCompact: isCompact,
           ),
-          SizedBox(height: isCompact ? 10 : 14),
-
-          // Title
-          Text(
-            'নিবন্ধন করুন',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: _slate,
-              fontSize: isCompact ? 24 : 30,
-              fontWeight: FontWeight.w700,
-              height: 1.4,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            'আপনার সুস্থ জীবনের যাত্রা শুরু করুন।',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: _slateSoft,
-              fontSize: isCompact ? 14 : 15,
-              fontWeight: FontWeight.w500,
-              height: 1.5,
-            ),
-          ),
-          SizedBox(height: isCompact ? 16 : 22),
-
-          // 1. Full name
+          gap,
           _buildField(
             controller: _nameController,
-            label: 'পূর্ণ নাম',
+            label: 'পুরো নাম',
             icon: Icons.person_outline,
             keyboardType: TextInputType.name,
             textInputAction: TextInputAction.next,
-            validator: (v) =>
-                (v == null || v.trim().length < 2) ? 'আপনার নাম লিখুন' : null,
+            validator: (value) => (value == null || value.trim().length < 2)
+                ? 'আপনার নাম লিখুন'
+                : null,
           ),
           gap,
-
-          // 2. Email
           _buildField(
             controller: _emailController,
-            label: 'ইমেইল',
+            label: 'ইমেল ঠিকানা',
             icon: Icons.mail_outline,
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.next,
-            validator: (v) {
-              final value = v?.trim() ?? '';
-              if (value.isEmpty) return 'ইমেইল লিখুন';
-              final ok = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value);
-              return ok ? null : 'সঠিক ইমেইল লিখুন';
+            validator: (value) {
+              final email = value?.trim() ?? '';
+              if (email.isEmpty) return 'ইমেল ঠিকানা লিখুন';
+              final isValid = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                  .hasMatch(email);
+              return isValid ? null : 'সঠিক ইমেল ঠিকানা লিখুন';
             },
           ),
           gap,
-
-          // 3. Phone
-          _buildField(
-            controller: _phoneController,
-            label: 'মোবাইল নম্বর',
-            icon: Icons.phone_outlined,
-            keyboardType: TextInputType.phone,
-            textInputAction: TextInputAction.next,
-            formatters: [
-              FilteringTextInputFormatter.digitsOnly,
-              LengthLimitingTextInputFormatter(11),
-            ],
-            validator: (v) {
-              final value = v?.trim() ?? '';
-              if (value.isEmpty) return 'মোবাইল নম্বর লিখুন';
-              final ok = RegExp(r'^01[3-9][0-9]{8}$').hasMatch(value);
-              return ok ? null : 'সঠিক ১১ সংখ্যার নম্বর লিখুন';
-            },
-          ),
-          gap,
-
-          // 4. Age
-          _buildField(
-            controller: _ageController,
-            label: 'বয়স',
-            icon: Icons.cake_outlined,
-            keyboardType: TextInputType.number,
-            textInputAction: TextInputAction.next,
-            formatters: [
-              FilteringTextInputFormatter.digitsOnly,
-              LengthLimitingTextInputFormatter(3),
-            ],
-            validator: (v) {
-              final age = int.tryParse(v?.trim() ?? '');
-              if (age == null) return 'বয়স লিখুন';
-              return (age < 10 || age > 100) ? 'সঠিক বয়স লিখুন' : null;
-            },
-          ),
-          gap,
-
-          _buildFitnessGoalField(),
-          gap,
-
-          // 5. Password
           _buildField(
             controller: _passwordController,
             label: 'পাসওয়ার্ড',
@@ -330,20 +275,17 @@ class _SignupScreenState extends State<SignupScreen> {
               ),
               onPressed: () => setState(() => _hidePassword = !_hidePassword),
             ),
-            validator: (v) => (v == null || v.length < 6)
+            validator: (value) => (value == null || value.length < 6)
                 ? 'কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন'
                 : null,
           ),
           gap,
-
-          // 6. Confirm password
           _buildField(
             controller: _confirmController,
             label: 'পাসওয়ার্ড নিশ্চিত করুন',
             icon: Icons.lock_reset_outlined,
             obscure: _hideConfirm,
-            textInputAction: TextInputAction.done,
-            onSubmitted: (_) => _submit(),
+            textInputAction: TextInputAction.next,
             suffix: IconButton(
               tooltip: _hideConfirm ? 'দেখান' : 'লুকান',
               color: _teal,
@@ -354,14 +296,45 @@ class _SignupScreenState extends State<SignupScreen> {
               ),
               onPressed: () => setState(() => _hideConfirm = !_hideConfirm),
             ),
-            validator: (v) =>
-                (v != _passwordController.text) ? 'পাসওয়ার্ড মিলছে না' : null,
+            validator: (value) => value != _passwordController.text
+                ? 'পাসওয়ার্ড মিলছে না'
+                : null,
+          ),
+          gap,
+          _buildField(
+            controller: _ageController,
+            label: 'বয়স',
+            icon: Icons.cake_outlined,
+            keyboardType: TextInputType.number,
+            textInputAction: TextInputAction.next,
+            formatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(3),
+            ],
+            validator: (value) {
+              final age = int.tryParse(value?.trim() ?? '');
+              if (age == null) return 'বয়স লিখুন';
+              return age < 10 || age > 100 ? 'সঠিক বয়স লিখুন' : null;
+            },
+          ),
+          gap,
+          _buildDropdownField(
+            label: 'ফিটনেস লক্ষ্য',
+            icon: Icons.track_changes_rounded,
+            value: _fitnessGoal,
+            options: const [
+              'ওজন কমানো',
+              'পেশি তৈরি করা',
+              'সাধারণ ফিটনেস',
+              'স্ট্যামিনা বাড়ানো',
+            ],
+            validator: (value) =>
+                value == null ? 'ফিটনেস লক্ষ্য নির্বাচন করুন' : null,
+            onChanged: (value) => setState(() => _fitnessGoal = value),
           ),
           SizedBox(height: isCompact ? 18 : 24),
-
-          // Sign-up button
           ElevatedButton(
-            onPressed: _submit,
+            onPressed: _goToStepTwo,
             style: ElevatedButton.styleFrom(
               backgroundColor: _teal,
               foregroundColor: Colors.white,
@@ -372,17 +345,11 @@ class _SignupScreenState extends State<SignupScreen> {
               ),
             ),
             child: const Text(
-              'নিবন্ধন করুন',
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w600,
-                height: 1.3,
-              ),
+              'পরবর্তী ধাপ',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
             ),
           ),
           const SizedBox(height: 6),
-
-          // Link to login
           Wrap(
             alignment: WrapAlignment.center,
             crossAxisAlignment: WrapCrossAlignment.center,
@@ -420,18 +387,306 @@ class _SignupScreenState extends State<SignupScreen> {
     );
   }
 
-  Widget _buildFitnessGoalField() {
+  Widget _buildStepTwoForm(bool isCompact) {
+    final gap = SizedBox(height: isCompact ? 11 : 14);
+
+    return Form(
+      key: _stepTwoFormKey,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildBrand(isCompact),
+          _buildProgressIndicator(2),
+          _buildStepTitle(
+            title: 'আপনার স্বাস্থ্য সম্পর্কে জানান',
+            subtitle: 'আপনার জন্য আরও উপযুক্ত ফিটনেস পরিকল্পনা তৈরি করতে এই তথ্যগুলো দিন।',
+            isCompact: isCompact,
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFF4D9),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Text(
+              'এই তথ্যগুলো শুধু পরিকল্পনা ব্যক্তিগত করতে সাহায্য করবে; '
+              'এগুলো চিকিৎসা-নির্ণয় নয়।',
+              style: TextStyle(color: _slateSoft, fontSize: 12, height: 1.4),
+            ),
+          ),
+          const SizedBox(height: 18),
+          _buildSectionHeading(
+            'স্বাস্থ্য তথ্য',
+            Icons.health_and_safety_outlined,
+            const Color(0xFF6BA9F7),
+            const Color(0xFFE1EDFF),
+          ),
+          gap,
+          _buildDropdownField(
+            label: 'ডায়াবেটিস আছে কি?',
+            icon: Icons.bloodtype_outlined,
+            value: _diabetesStatus,
+            options: const ['হ্যাঁ', 'না', 'নিশ্চিত নই'],
+            validator: (value) =>
+                value == null ? 'একটি উত্তর নির্বাচন করুন' : null,
+            onChanged: (value) => setState(() => _diabetesStatus = value),
+          ),
+          gap,
+          _buildDropdownField(
+            label: 'রক্তচাপের অবস্থা',
+            icon: Icons.monitor_heart_outlined,
+            value: _bloodPressureStatus,
+            options: const [
+              'স্বাভাবিক',
+              'উচ্চ রক্তচাপ',
+              'নিম্ন রক্তচাপ',
+              'নিশ্চিত নই',
+            ],
+            validator: (value) =>
+                value == null ? 'একটি উত্তর নির্বাচন করুন' : null,
+            onChanged: (value) => setState(() => _bloodPressureStatus = value),
+          ),
+          gap,
+          _buildField(
+            controller: _systolicController,
+            label: 'সিস্টোলিক চাপ (ঐচ্ছিক)',
+            icon: Icons.speed_outlined,
+            keyboardType: TextInputType.number,
+            formatters: [FilteringTextInputFormatter.digitsOnly],
+            validator: _validateOptionalPositiveNumber,
+          ),
+          gap,
+          _buildField(
+            controller: _diastolicController,
+            label: 'ডায়াস্টোলিক চাপ (ঐচ্ছিক)',
+            icon: Icons.speed_outlined,
+            keyboardType: TextInputType.number,
+            formatters: [FilteringTextInputFormatter.digitsOnly],
+            validator: _validateOptionalPositiveNumber,
+          ),
+          gap,
+          _buildField(
+            controller: _weightController,
+            label: 'বর্তমান ওজন (কেজি)',
+            icon: Icons.monitor_weight_outlined,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            formatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+            textInputAction: TextInputAction.next,
+            validator: (value) =>
+                _validateRequiredPositiveNumber(value, fieldLabel: 'ওজন'),
+            onChanged: (_) => setState(() {}),
+          ),
+          gap,
+          _buildField(
+            controller: _heightController,
+            label: 'উচ্চতা (সেমি)',
+            icon: Icons.height_rounded,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            formatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+            textInputAction: TextInputAction.next,
+            validator: (value) =>
+                _validateRequiredPositiveNumber(value, fieldLabel: 'উচ্চতা'),
+            onChanged: (_) => setState(() {}),
+          ),
+          gap,
+          _buildField(
+            controller: _medicalConditionsController,
+            label: 'অন্যান্য শারীরিক সমস্যা (ঐচ্ছিক)',
+            icon: Icons.note_alt_outlined,
+            keyboardType: TextInputType.multiline,
+            maxLines: 2,
+          ),
+          const SizedBox(height: 20),
+          _buildSectionHeading(
+            'খাদ্যাভ্যাস',
+            Icons.restaurant_menu_rounded,
+            const Color(0xFF02C39A),
+            const Color(0xFFDDF4EB),
+          ),
+          gap,
+          _buildDropdownField(
+            label: 'খাদ্যাভ্যাস',
+            icon: Icons.restaurant_outlined,
+            value: _dietaryPreference,
+            options: const ['নিরামিষ', 'আমিষ', 'ভেগান', 'অন্যান্য'],
+            validator: (value) =>
+                value == null ? 'খাদ্যাভ্যাস নির্বাচন করুন' : null,
+            onChanged: (value) => setState(() => _dietaryPreference = value),
+          ),
+          gap,
+          _buildField(
+            controller: _allergiesController,
+            label: 'খাবারে অ্যালার্জি (ঐচ্ছিক)',
+            icon: Icons.warning_amber_rounded,
+            keyboardType: TextInputType.multiline,
+            maxLines: 2,
+          ),
+          gap,
+          _buildField(
+            controller: _dietaryRestrictionsController,
+            label: 'খাদ্যসংক্রান্ত বিধিনিষেধ (ঐচ্ছিক)',
+            icon: Icons.restaurant_outlined,
+            keyboardType: TextInputType.multiline,
+            maxLines: 2,
+          ),
+          SizedBox(height: isCompact ? 18 : 24),
+          _buildStepTwoActions(isCompact),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBrand(bool isCompact) {
+    return Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            CustomPaint(
+              size: Size(isCompact ? 34 : 40, isCompact ? 34 : 40),
+              painter: HeartPulsePainter(glow: 0),
+            ),
+            const SizedBox(width: 10),
+            Text(
+              'AI Fitness',
+              style: TextStyle(
+                color: _slate,
+                fontSize: isCompact ? 17 : 19,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.5,
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: isCompact ? 12 : 16),
+      ],
+    );
+  }
+
+  Widget _buildProgressIndicator(int step) {
+    return Column(
+      children: [
+        Row(
+          children: [
+            Text(
+              step == 1 ? 'ধাপ ১ / ২' : 'ধাপ ২ / ২',
+              style: const TextStyle(
+                color: _teal,
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                step == 1 ? 'অ্যাকাউন্টের তথ্য' : 'স্বাস্থ্য ও খাদ্যাভ্যাস',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.end,
+                style: const TextStyle(color: _slateHint, fontSize: 11),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 7),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: LinearProgressIndicator(
+            value: step / 2,
+            minHeight: 6,
+            backgroundColor: const Color(0xFFDCEAE6),
+            valueColor: const AlwaysStoppedAnimation<Color>(_teal),
+          ),
+        ),
+        SizedBox(height: step == 1 ? 14 : 18),
+      ],
+    );
+  }
+
+  Widget _buildStepTitle({
+    required String title,
+    required String subtitle,
+    required bool isCompact,
+  }) {
+    return Column(
+      children: [
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: _slate,
+            fontSize: isCompact ? 23 : 29,
+            fontWeight: FontWeight.w700,
+            height: 1.35,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          subtitle,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: _slateSoft,
+            fontSize: isCompact ? 13 : 15,
+            fontWeight: FontWeight.w500,
+            height: 1.5,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSectionHeading(
+    String title,
+    IconData icon,
+    Color color,
+    Color tint,
+  ) {
+    return Row(
+      children: [
+        Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(color: tint, shape: BoxShape.circle),
+          child: Icon(icon, color: color, size: 19),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: _slate,
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDropdownField({
+    required String label,
+    required IconData icon,
+    required String? value,
+    required List<String> options,
+    required String? Function(String?) validator,
+    required ValueChanged<String?> onChanged,
+  }) {
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(14),
       borderSide: const BorderSide(color: Color.fromRGBO(255, 255, 255, 0.55)),
     );
 
     return DropdownButtonFormField<String>(
-      initialValue: _fitnessGoal,
+      initialValue: value,
       isExpanded: true,
       autovalidateMode: AutovalidateMode.onUserInteraction,
       decoration: InputDecoration(
-        labelText: 'ফিটনেস লক্ষ্য',
+        labelText: label,
         labelStyle: const TextStyle(color: _slateHint, fontSize: 15),
         floatingLabelStyle: const TextStyle(
           color: _teal,
@@ -442,7 +697,7 @@ class _SignupScreenState extends State<SignupScreen> {
           fontWeight: FontWeight.w500,
           height: 1.3,
         ),
-        prefixIcon: const Icon(Icons.track_changes_rounded, color: _teal),
+        prefixIcon: Icon(icon, color: _teal),
         filled: true,
         fillColor: const Color.fromRGBO(255, 255, 255, 0.30),
         contentPadding: const EdgeInsets.symmetric(
@@ -460,35 +715,104 @@ class _SignupScreenState extends State<SignupScreen> {
           borderSide: const BorderSide(color: _errorRed, width: 2),
         ),
       ),
-      items: const [
-        DropdownMenuItem(value: 'ওজন কমানো', child: Text('ওজন কমানো')),
-        DropdownMenuItem(value: 'পেশি বাড়ানো', child: Text('পেশি বাড়ানো')),
-        DropdownMenuItem(
-          value: 'ফিটনেস ধরে রাখা',
-          child: Text('ফিটনেস ধরে রাখা'),
-        ),
-        DropdownMenuItem(
-          value: 'স্বাস্থ্যকর অভ্যাস গড়া',
-          child: Text('স্বাস্থ্যকর অভ্যাস গড়া'),
-        ),
-      ],
-      onChanged: (value) => setState(() => _fitnessGoal = value),
-      validator: (value) =>
-          value == null ? 'ফিটনেস লক্ষ্য নির্বাচন করুন' : null,
+      items: options
+          .map((option) => DropdownMenuItem(value: option, child: Text(option)))
+          .toList(growable: false),
+      onChanged: onChanged,
+      validator: validator,
     );
+  }
+
+  Widget _buildStepTwoActions(bool isCompact) {
+    final backButton = OutlinedButton(
+      onPressed: _goToStepOne,
+      style: OutlinedButton.styleFrom(
+        foregroundColor: _teal,
+        side: const BorderSide(color: _teal),
+        minimumSize: const Size(double.infinity, 52),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+      child: const Text('পেছনে যান'),
+    );
+
+    if (!_requiredStepTwoFieldsComplete) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          backButton,
+          const SizedBox(height: 8),
+          const Text(
+            'প্রয়োজনীয় তথ্য পূরণ করলে সাইন আপের বোতামটি দেখাবে।',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: _slateHint, fontSize: 11, height: 1.4),
+          ),
+        ],
+      );
+    }
+
+    final submitButton = ElevatedButton(
+      onPressed: _submitFinal,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: _teal,
+        foregroundColor: Colors.white,
+        elevation: 0,
+        minimumSize: const Size(double.infinity, 52),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+      child: const Text(
+        'সাইন আপ করুন',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(fontWeight: FontWeight.w700),
+      ),
+    );
+
+    if (isCompact) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [backButton, const SizedBox(height: 10), submitButton],
+      );
+    }
+
+    return Row(
+      children: [
+        Expanded(child: backButton),
+        const SizedBox(width: 10),
+        Expanded(child: submitButton),
+      ],
+    );
+  }
+
+  String? _validateOptionalPositiveNumber(String? value) {
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) return null;
+    final number = double.tryParse(text);
+    return number == null || number <= 0 ? 'সঠিক সংখ্যা লিখুন' : null;
+  }
+
+  String? _validateRequiredPositiveNumber(
+    String? value, {
+    required String fieldLabel,
+  }) {
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) return '$fieldLabel লিখুন';
+    final number = double.tryParse(text);
+    return number == null || number <= 0 ? 'সঠিক সংখ্যা লিখুন' : null;
   }
 
   Widget _buildField({
     required TextEditingController controller,
     required String label,
     required IconData icon,
-    required String? Function(String?) validator,
+    String? Function(String?)? validator,
     TextInputType? keyboardType,
     TextInputAction? textInputAction,
     List<TextInputFormatter>? formatters,
     bool obscure = false,
     Widget? suffix,
     ValueChanged<String>? onSubmitted,
+    ValueChanged<String>? onChanged,
+    int? maxLines,
   }) {
     OutlineInputBorder border(Color color, [double width = 1]) =>
         OutlineInputBorder(
@@ -503,7 +827,9 @@ class _SignupScreenState extends State<SignupScreen> {
       textInputAction: textInputAction,
       inputFormatters: formatters,
       onFieldSubmitted: onSubmitted,
+      onChanged: onChanged,
       validator: validator,
+      maxLines: maxLines ?? 1,
       cursorColor: _teal,
       autovalidateMode: AutovalidateMode.onUserInteraction,
       style: const TextStyle(color: _slate, fontSize: 16, height: 1.4),
