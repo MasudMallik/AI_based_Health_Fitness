@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:fitness_app/widgets/user_profile_avatar.dart';
 
 const Color _teal = Color(0xFF00A896);
-const Color _emerald = Color(0xFF02C39A);
 const Color _slate = Color(0xFF0F172A);
 const String _coachGifAsset = 'assets/animations/fitness_coach.gif';
 
@@ -67,14 +67,16 @@ class WelcomeGreeting extends StatelessWidget {
 class WelcomeHeader extends StatelessWidget {
   const WelcomeHeader({
     required this.onMenuTap,
-    required this.onNotificationsTap,
     required this.onProfileTap,
+    this.userName,
+    this.profilePhotoUrl,
     super.key,
   });
 
   final VoidCallback onMenuTap;
-  final VoidCallback onNotificationsTap;
   final VoidCallback onProfileTap;
+  final String? userName;
+  final String? profilePhotoUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -122,21 +124,19 @@ class WelcomeHeader extends StatelessWidget {
           Positioned(
             top: 5,
             left: 8,
-            child: IconButton(
-              tooltip: 'মেনু',
-              onPressed: onMenuTap,
-              icon: const Icon(Icons.menu_rounded),
-              color: _slate,
-            ),
-          ),
-          const Positioned(
-            top: 14,
-            left: 54,
+            right: 12,
             child: Row(
               children: [
-                Icon(Icons.monitor_heart_rounded, color: _teal, size: 18),
-                SizedBox(width: 5),
-                Text(
+                IconButton(
+                  tooltip: 'মেনু',
+                  onPressed: onMenuTap,
+                  icon: const Icon(Icons.menu_rounded),
+                  color: _slate,
+                ),
+                const SizedBox(width: 3),
+                const Icon(Icons.monitor_heart_rounded, color: _teal, size: 18),
+                const SizedBox(width: 5),
+                const Text(
                   'AI Fitness',
                   style: TextStyle(
                     color: _slate,
@@ -145,25 +145,12 @@ class WelcomeHeader extends StatelessWidget {
                     letterSpacing: 0.1,
                   ),
                 ),
-              ],
-            ),
-          ),
-          Positioned(
-            top: 7,
-            right: 12,
-            child: Row(
-              children: [
-                _HeaderAction(
-                  icon: Icons.notifications_none_rounded,
-                  tooltip: 'বিজ্ঞপ্তি',
-                  onPressed: onNotificationsTap,
-                  hasNotice: true,
-                ),
-                const SizedBox(width: 8),
-                _HeaderAction(
-                  icon: Icons.person_outline_rounded,
-                  tooltip: 'প্রোফাইল',
-                  onPressed: onProfileTap,
+                const Spacer(),
+                UserProfileAvatar(
+                  fullName: userName,
+                  photoUrl: profilePhotoUrl,
+                  onTap: onProfileTap,
+                  size: 40,
                 ),
               ],
             ),
@@ -176,7 +163,7 @@ class WelcomeHeader extends StatelessWidget {
                 : MediaQuery.sizeOf(context).width < 400
                 ? 184
                 : 224,
-            child: const WelcomeGreeting(),
+            child: WelcomeGreeting(name: userName),
           ),
           Positioned(
             right: 4,
@@ -220,54 +207,6 @@ class WelcomeHeader extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _HeaderAction extends StatelessWidget {
-  const _HeaderAction({
-    required this.icon,
-    required this.tooltip,
-    required this.onPressed,
-    this.hasNotice = false,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onPressed;
-  final bool hasNotice;
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Material(
-          color: const Color(0xFFEAF4FF),
-          shape: const CircleBorder(),
-          child: IconButton(
-            tooltip: tooltip,
-            onPressed: onPressed,
-            icon: Icon(icon, size: 21),
-            color: _slate,
-            constraints: const BoxConstraints.tightFor(width: 38, height: 38),
-            padding: EdgeInsets.zero,
-          ),
-        ),
-        if (hasNotice)
-          Positioned(
-            right: 7,
-            top: 7,
-            child: Container(
-              width: 7,
-              height: 7,
-              decoration: const BoxDecoration(
-                color: _emerald,
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-      ],
     );
   }
 }

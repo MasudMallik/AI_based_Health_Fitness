@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:fitness_app/models/user_profile.dart';
+import 'package:fitness_app/screens/profile_screen.dart';
 import 'package:fitness_app/widgets/dashboard/activity_cards.dart';
 import 'package:fitness_app/widgets/dashboard/ai_companion_card.dart';
 import 'package:fitness_app/widgets/dashboard/bottom_navigation.dart';
@@ -12,7 +14,9 @@ import 'package:fitness_app/widgets/dashboard/welcome_header.dart';
 const Color _background = Color(0xFFF2F6FB);
 
 class DashboardScreen extends StatefulWidget {
-  const DashboardScreen({super.key});
+  const DashboardScreen({this.userProfile, super.key});
+
+  final UserProfile? userProfile;
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -91,9 +95,17 @@ class _DashboardScreenState extends State<DashboardScreen>
                           0,
                           WelcomeHeader(
                             onMenuTap: () => _showMessage('মেনু শীঘ্রই আসছে।'),
-                            onNotificationsTap: () =>
-                                _showMessage('নতুন কোনো বিজ্ঞপ্তি নেই।'),
-                            onProfileTap: () => _showMessage('প্রোফাইল খুলছে।'),
+                            onProfileTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => ProfileScreen(
+                                    userProfile: widget.userProfile,
+                                  ),
+                                ),
+                              );
+                            },
+                            userName: widget.userProfile?.fullName,
+                            profilePhotoUrl: widget.userProfile?.photoUrl,
                           ),
                         ),
                         _enterSection(

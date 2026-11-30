@@ -16,7 +16,6 @@ class DashboardBottomNavigation extends StatelessWidget {
     'AI Companion',
     'স্ক্যানার',
     'ওয়ার্কআউট',
-    'প্রোফাইল',
   ];
 
   static const List<IconData> _icons = [
@@ -25,7 +24,6 @@ class DashboardBottomNavigation extends StatelessWidget {
     Icons.smart_toy_rounded,
     Icons.document_scanner_outlined,
     Icons.fitness_center_rounded,
-    Icons.person_outline_rounded,
   ];
 
   final int selectedIndex;
