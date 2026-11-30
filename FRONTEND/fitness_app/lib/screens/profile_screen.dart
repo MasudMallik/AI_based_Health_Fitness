@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fitness_app/models/user_profile.dart';
-import 'package:fitness_app/widgets/user_profile_avatar.dart';
+import 'package:fitness_app/widgets/profile/user_profile_avatar.dart';
 
 const Color _teal = Color(0xFF00A896);
 const Color _slate = Color(0xFF0F172A);
