@@ -1,0 +1,53 @@
+import '../models/workout_model.dart';
+import 'exercise_data.dart';
+
+final workoutPlans = <WorkoutModel>[
+  WorkoutModel(
+    id: 'fat-burn-starter',
+    name: 'ফ্যাট বার্ন স্টার্টার',
+    description: 'সারা শরীর নাড়িয়ে পরিধান ও হার্ট রেট বাড়ানোর সহজ রুটিন।',
+    goal: 'ওজন কমানো',
+    bodyPart: 'Full Body',
+    difficulty: 'সহজ',
+    fitnessLevel: 'নতুন',
+    durationMinutes: 18,
+    calories: 150,
+    exercises: [exerciseLibrary[0], exerciseLibrary[1], exerciseLibrary[2]],
+  ),
+  WorkoutModel(
+    id: 'muscle-foundation',
+    name: 'মাসল ফাউন্ডেশন',
+    description: 'বুক ও পায়ের বড় পেশিগুলো শক্ত করার ধারাবাহিক ওয়ার্কআউট।',
+    goal: 'পেশি তৈরি',
+    bodyPart: 'Chest',
+    difficulty: 'মধ্যম',
+    fitnessLevel: 'মধ্যম',
+    durationMinutes: 35,
+    calories: 280,
+    exercises: [exerciseLibrary[3], exerciseLibrary[2], exerciseLibrary[5]],
+  ),
+  WorkoutModel(
+    id: 'daily-fitness',
+    name: 'ডেইলি ফিটনেস',
+    description: 'নিয়মিত সক্রিয় থাকার জন্য ভারসাম্যপূর্ণ দৈনিক রুটিন।',
+    goal: 'সাধারণ ফিটনেস',
+    bodyPart: 'Full Body',
+    difficulty: 'সহজ',
+    fitnessLevel: 'সব লেভেল',
+    durationMinutes: 20,
+    calories: 170,
+    exercises: [exerciseLibrary[0], exerciseLibrary[2], exerciseLibrary[4]],
+  ),
+  WorkoutModel(
+    id: 'stamina-builder',
+    name: 'স্ট্যামিনা বিল্ডার',
+    description: 'হৃৎপেশি ও সহনশক্তি ধীরে বাড়ানোর স্পষ্ট রুটিন।',
+    goal: 'স্ট্যামিনা বাড়ানো',
+    bodyPart: 'Legs',
+    difficulty: 'মধ্যম',
+    fitnessLevel: 'মধ্যম',
+    durationMinutes: 25,
+    calories: 220,
+    exercises: [exerciseLibrary[0], exerciseLibrary[1], exerciseLibrary[2]],
+  ),
+];
