@@ -10,6 +10,7 @@ import 'package:fitness_app/widgets/dashboard/nutrition_card.dart';
 import 'package:fitness_app/widgets/dashboard/profile_summary.dart';
 import 'package:fitness_app/widgets/dashboard/weekly_progress.dart';
 import 'package:fitness_app/widgets/dashboard/welcome_header.dart';
+import 'package:fitness_app/screens/workout/workout_home_screen.dart';
 
 const Color _background = Color(0xFFF2F6FB);
 
@@ -227,7 +228,17 @@ class _DashboardScreenState extends State<DashboardScreen>
           selectedIndex: _selectedTab,
           onItemSelected: (index) {
             setState(() => _selectedTab = index);
-            if (index != 0) {
+            if (index == 4) {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => WorkoutHomeScreen(
+                    userProfile: widget.userProfile,
+                  ),
+                ),
+              ).then((_) {
+                if (mounted) setState(() => _selectedTab = 0);
+              });
+            } else if (index != 0) {
               _showMessage(
                 '${DashboardBottomNavigation.labels[index]} বিভাগটি শীঘ্রই আসছে।',
               );
