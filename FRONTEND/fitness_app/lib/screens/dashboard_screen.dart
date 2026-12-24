@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:fitness_app/models/user_profile.dart';
 import 'package:fitness_app/screens/profile_screen.dart';
+import 'package:fitness_app/screens/scanner/scanner_home_screen.dart';
 import 'package:fitness_app/widgets/dashboard/activity_cards.dart';
 import 'package:fitness_app/widgets/dashboard/ai_companion_card.dart';
 import 'package:fitness_app/widgets/dashboard/bottom_navigation.dart';
@@ -228,7 +229,17 @@ class _DashboardScreenState extends State<DashboardScreen>
           selectedIndex: _selectedTab,
           onItemSelected: (index) {
             setState(() => _selectedTab = index);
-            if (index == 4) {
+            if (index == 3) {
+              Navigator.of(context)
+                  .push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const ScannerHomeScreen(),
+                    ),
+                  )
+                  .then((_) {
+                    if (mounted) setState(() => _selectedTab = 0);
+                  });
+            } else if (index == 4) {
               Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => WorkoutHomeScreen(

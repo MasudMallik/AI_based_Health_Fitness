@@ -14,19 +14,12 @@ dist/
 downloads/
 eggs/
 .eggs/
+# Ignore Python lib directories, but keep Flutter application source
 lib/
+!FRONTEND/
+!FRONTEND/fitness_app/
 !FRONTEND/fitness_app/lib/
-FRONTEND/fitness_app/lib/**
-!FRONTEND/fitness_app/lib/screens/
-!FRONTEND/fitness_app/lib/screens/dashboard_screen.dart
-!FRONTEND/fitness_app/lib/screens/signup_screen.dart
-!FRONTEND/fitness_app/lib/screens/profile_screen.dart
-!FRONTEND/fitness_app/lib/models/
-!FRONTEND/fitness_app/lib/models/user_profile.dart
-!FRONTEND/fitness_app/lib/widgets/
-!FRONTEND/fitness_app/lib/widgets/user_profile_avatar.dart
-!FRONTEND/fitness_app/lib/widgets/dashboard/
-!FRONTEND/fitness_app/lib/widgets/dashboard/*.dart
+!FRONTEND/fitness_app/lib/**
 lib64/
 parts/
 sdist/
