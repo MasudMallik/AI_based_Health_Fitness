@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:fitness_app/screens/profile_screen.dart';
+import 'package:fitness_app/screens/scanner/scanner_camera_screen.dart';
+import 'package:fitness_app/screens/scanner/manual_food_entry_screen.dart';
+import 'package:fitness_app/screens/scanner/scanner_photo_preview_screen.dart';
 import 'package:fitness_app/widgets/dashboard/bottom_navigation.dart';
 import 'package:fitness_app/widgets/profile/user_profile_avatar.dart';
+import 'package:image_picker/image_picker.dart';
 
 const Color _background = Color(0xFF071816);
 const Color _surface = Color(0xFF102522);
@@ -17,8 +21,37 @@ class ScannerHomeScreen extends StatelessWidget {
   static const String galleryRoute = '/scanner/photo-preview';
   static const String manualEntryRoute = '/scanner/manual-entry';
 
-  void _openRoute(BuildContext context, String route) {
-    Navigator.of(context).pushNamed(route);
+  Future<void> _pickImageFromGallery(BuildContext context) async {
+    XFile? selectedImage;
+    try {
+      selectedImage = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+      );
+    } on Exception {
+      if (!context.mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text(
+              'গ্যালারি থেকে ছবি নির্বাচন করা যায়নি। আবার চেষ্টা করুন।',
+            ),
+          ),
+        );
+      return;
+    }
+
+    if (selectedImage == null || !context.mounted) {
+      return;
+    }
+
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ScannerPhotoPreviewScreen(image: selectedImage),
+      ),
+    );
   }
 
   void _onNavigationSelected(BuildContext context, int index) {
@@ -94,7 +127,11 @@ class ScannerHomeScreen extends StatelessWidget {
                     title: 'ক্যামেরা খুলুন',
                     description: 'এখনই খাবারের ছবি তুলুন',
                     gradient: const [Color(0xFF00A896), Color(0xFF02C39A)],
-                    onTap: () => _openRoute(context, cameraRoute),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const ScannerCameraScreen(),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 12),
                   _ScannerActionCard(
@@ -102,7 +139,7 @@ class ScannerHomeScreen extends StatelessWidget {
                     title: 'গ্যালারি থেকে ছবি বেছে নিন',
                     description: 'আপনার সংরক্ষিত ছবি ব্যবহার করুন',
                     gradient: const [Color(0xFF147D72), Color(0xFF00A896)],
-                    onTap: () => _openRoute(context, galleryRoute),
+                    onTap: () => _pickImageFromGallery(context),
                   ),
                   const SizedBox(height: 12),
                   _ScannerActionCard(
@@ -110,7 +147,11 @@ class ScannerHomeScreen extends StatelessWidget {
                     title: 'নিজে খাবার যোগ করুন',
                     description: 'খাবারের তথ্য হাতে লিখুন',
                     gradient: const [Color(0xFF176B60), Color(0xFF168F77)],
-                    onTap: () => _openRoute(context, manualEntryRoute),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const ManualFoodEntryScreen(),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 18),
                   Container(
