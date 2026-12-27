@@ -1,17 +1,39 @@
-# landing_page
+# AI Fitness Flutter App
 
-A new Flutter project.
+This Flutter client contains the app's account, dashboard, profile, workout,
+and food-scanner screens.
 
-## Getting Started
+## Getting started
 
-This project is a starting point for a Flutter application.
+Install a Flutter SDK compatible with the Dart constraint in `pubspec.yaml`,
+then run these commands from this directory:
 
-A few resources to get you started if this is your first Flutter project:
+```sh
+flutter pub get
+flutter run
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
+Run the analyzer with:
+
+```sh
+flutter analyze
+```
+
+## Food scanner status
+
+- **Gallery:** Select an image with the platform image picker and preview it.
+  Canceling selection returns to the scanner home screen.
+- **Camera:** The scanner camera screen is a placeholder; camera capture is
+  not connected yet.
+- **Manual entry:** Enter a food name, a positive quantity, and a unit
+  (grams, pieces, or milliliters). The form validates these fields and can
+  pass the values to an optional `onAddFood` callback.
+
+The current scanner does not recognize food, calculate nutrition, or persist
+food entries. The manual-entry screen is opened without an add callback, so
+submitting it reports that adding food is not connected.
+
+## Learn Flutter
+
+- [Flutter documentation](https://docs.flutter.dev/)
 - [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
