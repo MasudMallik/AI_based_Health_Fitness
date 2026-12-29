@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:fitness_app/screens/scanner/scanner_camera_screen.dart';
 import 'package:image_picker/image_picker.dart';
 
 const Color _background = Color(0xFF071816);
@@ -29,6 +30,8 @@ class ScannerPhotoPreviewScreen extends StatefulWidget {
 }
 
 class _ScannerPhotoPreviewScreenState extends State<ScannerPhotoPreviewScreen> {
+  late XFile? _currentImage = widget.image;
+
   void _runAction(VoidCallback? action) {
     if (action != null) {
       action();
@@ -38,6 +41,62 @@ class _ScannerPhotoPreviewScreenState extends State<ScannerPhotoPreviewScreen> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(const SnackBar(content: Text('এই সুবিধাটি শীঘ্রই আসছে।')));
+  }
+
+  Future<void> _retakePhoto() async {
+    final onRetakePhoto = widget.onRetakePhoto;
+    if (onRetakePhoto != null) {
+      onRetakePhoto();
+      return;
+    }
+
+    await Navigator.of(context).pushAndRemoveUntil<void>(
+      MaterialPageRoute<void>(builder: (_) => const ScannerCameraScreen()),
+      (route) => route.isFirst,
+    );
+  }
+
+  Future<void> _chooseAnotherPhoto() async {
+    final onChooseAnotherPhoto = widget.onChooseAnotherPhoto;
+    if (onChooseAnotherPhoto != null) {
+      onChooseAnotherPhoto();
+      return;
+    }
+
+    XFile? selectedImage;
+    try {
+      selectedImage = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+      );
+    } on Exception {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text(
+              'গ্যালারি থেকে ছবি নির্বাচন করা যায়নি। আবার চেষ্টা করুন।',
+            ),
+          ),
+        );
+      return;
+    }
+
+    if (selectedImage != null && mounted) {
+      setState(() {
+        _currentImage = selectedImage;
+      });
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant ScannerPhotoPreviewScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.image != widget.image) {
+      _currentImage = widget.image;
+    }
   }
 
   @override
@@ -71,7 +130,7 @@ class _ScannerPhotoPreviewScreenState extends State<ScannerPhotoPreviewScreen> {
                             ),
                             const SizedBox(height: 26),
                             _PhotoPreview(
-                              image: widget.image,
+                              image: _currentImage,
                               height: previewHeight,
                             ),
                             const SizedBox(height: 22),
@@ -89,15 +148,14 @@ class _ScannerPhotoPreviewScreenState extends State<ScannerPhotoPreviewScreen> {
                             _PreviewActionButton(
                               icon: Icons.camera_alt_rounded,
                               label: 'আবার ছবি তুলুন',
-                              onPressed: () => _runAction(widget.onRetakePhoto),
+                              onPressed: _retakePhoto,
                               outlined: true,
                             ),
                             const SizedBox(height: 12),
                             _PreviewActionButton(
                               icon: Icons.photo_library_outlined,
                               label: 'অন্য ছবি বেছে নিন',
-                              onPressed: () =>
-                                  _runAction(widget.onChooseAnotherPhoto),
+                              onPressed: _chooseAnotherPhoto,
                             ),
                             const SizedBox(height: 12),
                             _PreviewActionButton(

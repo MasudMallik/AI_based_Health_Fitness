@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:fitness_app/screens/scanner/scanner_photo_preview_screen.dart';
+import 'package:image_picker/image_picker.dart';
 
 const Color _background = Color(0xFF071816);
 const Color _surface = Color(0xFF102522);
@@ -15,14 +17,38 @@ class ScannerCameraScreen extends StatefulWidget {
 }
 
 class _ScannerCameraScreenState extends State<ScannerCameraScreen> {
-  void _showGalleryPlaceholder() {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(
-          content: Text('গ্যালারি থেকে ছবি বেছে নেওয়া শীঘ্রই আসছে।'),
-        ),
+  Future<void> _pickImageFromGallery() async {
+    XFile? selectedImage;
+    try {
+      selectedImage = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
       );
+    } on Exception {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text(
+              'গ্যালারি থেকে ছবি নির্বাচন করা যায়নি। আবার চেষ্টা করুন।',
+            ),
+          ),
+        );
+      return;
+    }
+
+    if (selectedImage == null || !mounted) {
+      return;
+    }
+
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => ScannerPhotoPreviewScreen(image: selectedImage),
+      ),
+    );
   }
 
   @override
@@ -69,7 +95,7 @@ class _ScannerCameraScreenState extends State<ScannerCameraScreen> {
                             ),
                             const SizedBox(height: 22),
                             OutlinedButton.icon(
-                              onPressed: _showGalleryPlaceholder,
+                              onPressed: _pickImageFromGallery,
                               icon: const Icon(Icons.photo_library_outlined),
                               label: const Text('গ্যালারি থেকে ছবি বেছে নিন'),
                               style: OutlinedButton.styleFrom(
