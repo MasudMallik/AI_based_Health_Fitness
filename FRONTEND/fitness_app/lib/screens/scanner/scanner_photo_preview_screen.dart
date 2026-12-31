@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:fitness_app/screens/scanner/scanner_camera_screen.dart';
+import 'package:fitness_app/screens/scanner/scanner_recognition_screen.dart';
 import 'package:image_picker/image_picker.dart';
 
 const Color _background = Color(0xFF071816);
@@ -31,17 +32,6 @@ class ScannerPhotoPreviewScreen extends StatefulWidget {
 
 class _ScannerPhotoPreviewScreenState extends State<ScannerPhotoPreviewScreen> {
   late XFile? _currentImage = widget.image;
-
-  void _runAction(VoidCallback? action) {
-    if (action != null) {
-      action();
-      return;
-    }
-
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('এই সুবিধাটি শীঘ্রই আসছে।')));
-  }
 
   Future<void> _retakePhoto() async {
     final onRetakePhoto = widget.onRetakePhoto;
@@ -161,8 +151,26 @@ class _ScannerPhotoPreviewScreenState extends State<ScannerPhotoPreviewScreen> {
                             _PreviewActionButton(
                               icon: Icons.document_scanner_rounded,
                               label: 'খাবার শনাক্ত করুন',
-                              onPressed: () =>
-                                  _runAction(widget.onRecognizeFood),
+                              onPressed: () {
+                                if (_currentImage == null) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        'প্রথমে একটি ছবি নির্বাচন করুন।',
+                                      ),
+                                    ),
+                                  );
+                                  return;
+                                }
+
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => ScannerRecognitionScreen(
+                                      image: _currentImage!,
+                                    ),
+                                  ),
+                                );
+                              },
                               primary: true,
                             ),
                           ],
